@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# Environment secrets — never commit real values
+.env
+
+# Local dev SQLite DB — Render seeds its own on the persistent disk via
+# build.sh on first deploy. Run `python seeds/seed.py` locally to create one.
+freightflow.db
+
+# Uploads / evidence files (user-generated content) — in production these
+# live on the Render persistent disk (/var/data/uploads), not in the repo.
+app/static/complaint_evidence/
+uploads/
+
+# OS noise
+.DS_Store
+Thumbs.db

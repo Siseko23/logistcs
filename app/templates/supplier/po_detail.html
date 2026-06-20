@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="stack page-space">
+  <div class="topbar">
+    <div>
+      <p class="eyebrow">Supplier portal · Purchase order</p>
+      <h1>{{ po.po_number }}</h1>
+      <p class="topbar-copy">{{ po.booking.ref }} — {{ po.booking.route }}</p>
+    </div>
+    <a href="{{ url_for('supplier.purchase_orders') }}" class="ghost-button">← Back</a>
+  </div>
+
+  <div class="grid two-up">
+    <section class="panel">
+      <div class="panel-head"><h2>Order summary</h2></div>
+      {% for label, val in [
+        ('Gross amount', 'R ' + '{:,.0f}'.format(po.gross_amount or 0)),
+        ('Platform fee', '- R ' + '{:,.0f}'.format(po.platform_fee or 0)),
+        ('Net payable', 'R ' + '{:,.0f}'.format(po.net_payable or 0)),
+        ('Status', po.status),
+        ('Issued', po.created_at.strftime('%d %b %Y') if po.created_at else '—'),
+      ] %}
+      <div style="display:flex;justify-content:space-between;padding:.45rem 0;border-bottom:1px solid var(--line);font-size:.88rem">
+        <span class="muted">{{ label }}</span><strong>{{ val }}</strong>
+      </div>
+      {% endfor %}
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Invoice upload</h2></div>
+      {% if po.invoice_filename %}
+      <p style="font-size:.88rem">✅ Invoice uploaded: <strong>{{ po.invoice_filename }}</strong></p>
+      <p class="muted" style="font-size:.8rem">{{ po.invoice_uploaded_at.strftime('%d %b %Y at %H:%M') if po.invoice_uploaded_at else '' }}</p>
+      {% else %}
+      <form method="POST" action="{{ url_for('supplier.upload_po_invoice', po_id=po.id) }}" enctype="multipart/form-data">
+        <label>Invoice file<input type="file" name="invoice" accept=".pdf,.jpg,.png" required/></label>
+        <button type="submit" class="primary-button wide-button" style="margin-top:.8rem">Upload invoice</button>
+      </form>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}
